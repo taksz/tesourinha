@@ -1,0 +1,117 @@
+/* Topo fixo */
+.topo {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 72px;
+  padding: 0 var(--m);
+  background: var(--noite);
+  transition: background-color 0.25s;
+}
+
+.topo a {
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topo .marca {
+  margin-right: auto;
+  font-weight: 600;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+}
+
+.topo svg {
+  width: 26px;
+  height: 26px;
+}
+
+.topo nav {
+  display: flex;
+  gap: 28px;
+}
+
+.topo nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+
+.topo .botao {
+  min-height: 44px;
+}
+
+.topo.transparente {
+  background: transparent;
+}
+
+.topo .abrir-menu {
+  display: none;
+}
+
+.menu {
+  inset: 0 0 auto;
+  width: 100%;
+  border: 0;
+  padding: 84px var(--m) 28px;
+  background: var(--noite-2);
+  color: var(--louca);
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.menu::backdrop {
+  background: #000a;
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--fio);
+}
+
+.menu .link {
+  font-size: 18px;
+  position: absolute;
+  top: 16px;
+  right: var(--m);
+}
+
+@media (max-width:760px) {
+  .topo {
+    height: 64px;
+    gap: 16px;
+  }
+  .topo nav {
+    display: none;
+  }
+  .topo .abrir-menu {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* Só aparece para quem navega pelo teclado */
+.pular {
+  position: fixed;
+  z-index: 20;
+  top: 12px;
+  left: var(--m);
+  translate: 0 -80px;
+}
+
+.pular:focus-visible {
+  translate: 0;
+}
+
+main:focus {
+  outline: 0;
+}

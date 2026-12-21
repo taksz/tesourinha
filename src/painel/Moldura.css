@@ -1,0 +1,46 @@
+.topo-painel {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 72px;
+  padding: 0 var(--m);
+  border-bottom: 1px solid var(--fio);
+}
+
+.topo-painel .marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-right: auto;
+  font-weight: 600;
+  font-size: 21px;
+  text-decoration: none;
+}
+
+.topo-painel .marca svg {
+  width: 26px;
+  height: 26px;
+}
+
+.topo-painel .marca span {
+  font-weight: 400;
+  color: var(--texto-2);
+}
+
+.rodape-painel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 32px;
+  padding: 24px var(--m) 32px;
+  border-top: 1px solid var(--fio);
+  color: var(--texto-2);
+  font-size: 16px;
+}
+
+a.link {
+  display: inline-flex;
+  align-items: center;
+}

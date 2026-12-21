@@ -1,0 +1,23 @@
+# Blueprint do Render (https://render.com) para a API da agenda.
+# O site e o painel são estáticos e ficam no GitHub Pages; só a API roda aqui.
+services:
+  - type: web
+    name: tesourinha-api
+    runtime: python
+    plan: free
+    region: virginia
+    rootDir: api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      # O disco do plano grátis é apagado a cada reinício: a agenda e o histórico simulados
+      # são recriados na subida, sempre iguais para o mesmo dia.
+      - key: TESOURINHA_DEMO
+        value: "1"
+      # O Render acrescenta seu endereço ao X-Forwarded-For sem limpar o que o visitante mandou.
+      # O IP confiável vem do cabeçalho que a Cloudflare, na frente do Render, anota.
+      - key: TESOURINHA_CABECALHO_IP
+        value: true-client-ip

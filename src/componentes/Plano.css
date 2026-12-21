@@ -1,0 +1,123 @@
+/* Plano */
+.conta {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 40px 64px;
+  align-items: end;
+}
+
+.conta label {
+  display: block;
+  font-weight: 500;
+  font-size: 21px;
+}
+
+.conta output {
+  display: block;
+  font-size: clamp(88px, 11vw, 168px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  margin: 8px 0 12px;
+}
+
+.conta output small {
+  font-size: 18px;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--texto-2);
+  margin-left: 10px;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: none;
+  cursor: pointer;
+  display: block;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--fio-forte);
+}
+
+input[type=range]::-moz-range-track {
+  height: 2px;
+  background: var(--fio-forte);
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 36px;
+  height: 36px;
+  margin-top: -17px;
+  border-radius: 50%;
+  border: 8px solid var(--louca);
+  background: var(--azul);
+}
+
+input[type=range]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 8px solid var(--louca);
+  background: var(--azul);
+}
+
+.conta .fichas {
+  margin-top: 20px;
+}
+
+.barras {
+  display: grid;
+  gap: 20px;
+}
+
+.barras div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+}
+
+.barras span,
+.barras strong {
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.barras i {
+  grid-column: 1/-1;
+  height: 56px;
+  background: #343a41;
+  transform-origin: left;
+  transform: scaleX(var(--v));
+  transition: transform 0.5s var(--curva), background-color 0.2s;
+}
+
+.barras .melhor i {
+  background: var(--azul-vivo);
+}
+
+.veredito {
+  font-size: clamp(24px, 2.3vw, 34px);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+  min-height: 2.4em;
+  margin-top: 28px;
+  max-width: 26ch;
+  text-wrap: balance;
+}
+
+.conta .nota {
+  margin-top: 12px;
+}
+
+@media (max-width:1000px) {
+  .conta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

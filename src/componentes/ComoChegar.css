@@ -1,0 +1,74 @@
+/* Mapa noturno */
+.visita {
+  position: relative;
+  height: max(100svh, 680px);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--m);
+  overflow: hidden;
+}
+
+.visita canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.visita::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--noite) 10%, #0f1012d9 26%, #0f101200 42%), linear-gradient(var(--noite), #0f101200 14%, #0f101200 88%, var(--noite));
+}
+
+.endereco {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 380px);
+}
+
+.visita p {
+  margin: 20px 0 28px;
+  color: #c4cace;
+}
+
+.visita dl {
+  margin-bottom: 16px;
+}
+
+.visita dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--fio);
+}
+
+.visita dd {
+  margin: 0;
+  text-align: right;
+}
+
+@media (max-width:1000px) {
+  .visita {
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 0 32px;
+  }
+  .visita canvas {
+    position: static;
+    height: min(112vw, 600px);
+  }
+  .visita::after {
+    inset: 0 0 auto;
+    height: min(112vw, 600px);
+    background: linear-gradient(var(--noite), #0f101200 14%, #0f101200 84%, var(--noite));
+  }
+  .endereco {
+    width: auto;
+    padding: 0 var(--m);
+  }
+}

@@ -1,0 +1,23 @@
+.recado {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: 20px 0;
+  min-height: 200px;
+  align-content: start;
+  border-top: 1px solid var(--fio);
+}
+
+.poste {
+  width: min(100%, 240px);
+  height: 12px;
+  background: repeating-linear-gradient(120deg, #d92d23 0 16px, var(--louca) 16px 32px, var(--azul-vivo) 32px 48px, var(--louca) 48px 64px);
+  background-size: 73.9px 100%;
+  animation: poste 0.9s linear infinite;
+}
+
+@keyframes poste {
+  to {
+    background-position-x: 73.9px;
+  }
+}
