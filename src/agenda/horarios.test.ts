@@ -12,6 +12,18 @@ describe('formatarHora', () => {
   });
 });
 
+describe('vagasDoDia com permitidos', () => {
+  it('só oferece barbeiros que fazem o serviço', () => {
+    const vagas = vagasDoDia(livre, null, 1, ['nando']);
+    expect(new Set(vagas.map((v) => v.barbeiro))).toEqual(new Set(['nando']));
+  });
+
+  it('sem ninguém permitido, não há vaga', () => {
+    expect(vagasDoDia(livre, null, 1, [])).toEqual([]);
+    expect(primeiraVaga({ [DIA]: livre }, [DIA], 'davi', 1, ['nando'])).toBeNull();
+  });
+});
+
 describe('blocos', () => {
   it('arredonda a duração para cima, em blocos de 30 minutos', () => {
     expect([30, 45, 60, 90].map(blocos)).toEqual([1, 2, 2, 3]);

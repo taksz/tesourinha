@@ -1,15 +1,15 @@
 import { useAgenda } from '../agenda/contexto';
 import { diaCurto, diaLongo, numeroDoDia } from '../agenda/calendario';
 import { blocos, formatarHora, porTurno, primeiraVaga, vagasDoDia } from '../agenda/horarios';
-import { BARBEIROS, nomeDoBarbeiro } from '../dados/barbeiros';
-import { SERVICOS } from '../dados/servicos';
+import { useCatalogo } from '../catalogo/contexto';
 import { Abrindo } from './Abrindo';
 import { Comanda } from './Comanda';
 import { Ficha } from './Ficha';
 import './Agenda.css';
 
 export function Agenda() {
-  const { escolha, escolher } = useAgenda();
+  const { escolha, servico, quemFaz, escolher } = useAgenda();
+  const { catalogo } = useCatalogo();
   return (
     <section className="secao" id="agenda">
       <div className="topico">
@@ -21,14 +21,14 @@ export function Agenda() {
           <fieldset>
             <legend>Serviço</legend>
             <div className="fichas">
-              {SERVICOS.map((s) => <Ficha key={s.id} ativa={s.id === escolha.servico} onClick={() => escolher({ servico: s.id })}>{s.nome}</Ficha>)}
+              {catalogo.ativos.servicos.map((s) => <Ficha key={s.id} ativa={s.id === servico.id} onClick={() => escolher({ servico: s.id })}>{s.nome}</Ficha>)}
             </div>
           </fieldset>
           <fieldset>
             <legend>Barbeiro</legend>
             <div className="fichas">
               <Ficha ativa={escolha.barbeiro === null} onClick={() => escolher({ barbeiro: null })}>Qualquer um</Ficha>
-              {BARBEIROS.map((b) => <Ficha key={b.id} ativa={b.id === escolha.barbeiro} onClick={() => escolher({ barbeiro: b.id })}>{b.nome}</Ficha>)}
+              {quemFaz.map((b) => <Ficha key={b.id} ativa={b.id === escolha.barbeiro} onClick={() => escolher({ barbeiro: b.id })}>{b.nome}</Ficha>)}
             </div>
           </fieldset>
           <Dias />
@@ -44,8 +44,9 @@ export function Agenda() {
 }
 
 function Dias() {
-  const { dias, carga, escolha, servico, escolher } = useAgenda();
-  const livres = (dia: string) => (carga.estado === 'pronta' ? vagasDoDia(carga.ocupacao[dia], escolha.barbeiro, blocos(servico.minutos)).length : null);
+  const { dias, carga, escolha, servico, quemFaz, escolher } = useAgenda();
+  const permitidos = quemFaz.map((b) => b.id);
+  const livres = (dia: string) => (carga.estado === 'pronta' ? vagasDoDia(carga.ocupacao[dia], escolha.barbeiro, blocos(servico.minutos), permitidos).length : null);
   return (
     <fieldset>
       <legend>Dia</legend>
@@ -67,7 +68,8 @@ function Dias() {
 }
 
 function Horarios() {
-  const { carga, dias, escolha, servico, vagas, vaga, escolher, tentarDeNovo } = useAgenda();
+  const { carga, dias, escolha, servico, quemFaz, vagas, vaga, escolher, tentarDeNovo } = useAgenda();
+  const { catalogo } = useCatalogo();
 
   if (carga.estado === 'carregando') return <Abrindo oQue="a agenda" />;
   if (carga.estado === 'erro') {
@@ -78,9 +80,10 @@ function Horarios() {
       </div>
     );
   }
+  if (quemFaz.length === 0) return <div className="recado"><p>Nenhum barbeiro faz esse serviço ainda. Marque quem faz no painel.</p></div>;
   if (vagas.length === 0) {
-    const proxima = primeiraVaga(carga.ocupacao, dias, escolha.barbeiro, blocos(servico.minutos));
-    const quem = escolha.barbeiro === null ? 'Ninguém tem' : `${nomeDoBarbeiro(escolha.barbeiro)} não tem`;
+    const proxima = primeiraVaga(carga.ocupacao, dias, escolha.barbeiro, blocos(servico.minutos), quemFaz.map((b) => b.id));
+    const quem = escolha.barbeiro === null ? 'Ninguém tem' : `${catalogo.nomeDoBarbeiro(escolha.barbeiro)} não tem`;
     return (
       <div className="recado">
         <p>{`${quem} ${servico.minutos} minutos livres neste dia`}</p>

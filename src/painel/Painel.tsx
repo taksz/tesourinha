@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { diaEMes, diaLongo, diaSeguinte } from '../agenda/calendario';
 import { Abrindo } from '../componentes/Abrindo';
 import { Ficha } from '../componentes/Ficha';
-import { nomeDoBarbeiro } from '../dados/barbeiros';
-import { servicoPorId } from '../dados/servicos';
+import { useCatalogo } from '../catalogo/contexto';
 import { AgendaDoDia } from './AgendaDoDia';
 import { fraseDasFaltas, fraseDoPico, porcento, reais, variacao } from './contas';
 import { PERIODOS, type Comparado, type DadosDoPainel, type FonteDoPainel, type Semanas } from './dados';
@@ -41,7 +40,10 @@ const Indicador = ({ nome, valor, mudanca, extra }: { nome: string; valor: strin
   </div>
 );
 
-export function Painel({ fonte }: { fonte: FonteDoPainel }) {
+/** `children` entra no fim da página, aconteça o que acontecer com os números. */
+export function Painel({ fonte, children }: { fonte: FonteDoPainel; children?: ReactNode }) {
+  const { catalogo } = useCatalogo();
+  const { nomeDoBarbeiro, servicoPorId } = catalogo;
   const [semanas, setSemanas] = useState<Semanas>(4);
   const { dados, falhou, carregando, recarregar, aguardar } = usePainel(fonte, semanas);
 
@@ -60,6 +62,7 @@ export function Painel({ fonte }: { fonte: FonteDoPainel }) {
             <button type="button" className="botao" onClick={recarregar}>Tentar de novo</button>
           </div>
         ) : <Abrindo oQue="o painel" />}
+        {children}
       </main>
     );
   }
@@ -154,6 +157,7 @@ export function Painel({ fonte }: { fonte: FonteDoPainel }) {
         <h2 id="titulo-agenda">Agenda do dia</h2>
         <AgendaDoDia fonte={fonte} dias={dados.dias_da_agenda} hoje={diaSeguinte(periodo.ate)} />
       </section>
+      {children}
     </main>
   );
 }

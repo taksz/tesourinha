@@ -25,10 +25,13 @@ export function cabe(ocupados: readonly Faixa[], inicio: number, tamanho: number
   return ocupados.every((o) => inicio + tamanho <= o.inicio || inicio >= o.inicio + o.tamanho);
 }
 
-/** Horários livres do dia. Com `barbeiro` nulo, vale o primeiro que puder atender. */
-export function vagasDoDia(dia: Record<IdBarbeiro, Faixa[]> | undefined, barbeiro: IdBarbeiro | null, tamanho: number): Vaga[] {
+/**
+ * Horários livres do dia. Com `barbeiro` nulo, vale o primeiro que puder atender.
+ * `permitidos`, quando vem, limita a quem faz o serviço escolhido.
+ */
+export function vagasDoDia(dia: Record<IdBarbeiro, Faixa[]> | undefined, barbeiro: IdBarbeiro | null, tamanho: number, permitidos?: readonly IdBarbeiro[]): Vaga[] {
   if (!dia) return [];
-  const candidatos = Object.entries(dia).filter(([id]) => barbeiro === null || id === barbeiro);
+  const candidatos = Object.entries(dia).filter(([id]) => (barbeiro === null || id === barbeiro) && (!permitidos || permitidos.includes(id)));
   const vagas: Vaga[] = [];
   for (let inicio = 0; inicio < BLOCOS_DO_DIA; inicio++) {
     const quem = candidatos.find(([, ocupados]) => cabe(ocupados, inicio, tamanho));
@@ -37,9 +40,9 @@ export function vagasDoDia(dia: Record<IdBarbeiro, Faixa[]> | undefined, barbeir
   return vagas;
 }
 
-export function primeiraVaga(ocupacao: Ocupacao, dias: readonly Dia[], barbeiro: IdBarbeiro | null, tamanho: number): (Vaga & { dia: Dia }) | null {
+export function primeiraVaga(ocupacao: Ocupacao, dias: readonly Dia[], barbeiro: IdBarbeiro | null, tamanho: number, permitidos?: readonly IdBarbeiro[]): (Vaga & { dia: Dia }) | null {
   for (const dia of dias) {
-    const vaga = vagasDoDia(ocupacao[dia], barbeiro, tamanho)[0];
+    const vaga = vagasDoDia(ocupacao[dia], barbeiro, tamanho, permitidos)[0];
     if (vaga) return { ...vaga, dia };
   }
   return null;

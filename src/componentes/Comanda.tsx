@@ -2,12 +2,16 @@ import { useEffect, useRef } from 'react';
 import { useAgenda } from '../agenda/contexto';
 import { diaCurto, diaLongo, numeroDoDia } from '../agenda/calendario';
 import { blocos, formatarHora } from '../agenda/horarios';
-import { nomeDoBarbeiro } from '../dados/barbeiros';
-import { servicoPorId } from '../dados/servicos';
+import { useCatalogo } from '../catalogo/contexto';
+import { ehProprio } from '../catalogo/proprio';
 
 /** Comprovante: mostra a escolha e, ao confirmar, é cortado e entrega o código. */
 export function Comanda() {
   const { escolha, servico: escolhido, vaga, confirmada, reservas, enviando, aviso, marcar, desmarcar } = useAgenda();
+  const { catalogo } = useCatalogo();
+  const { nomeDoBarbeiro, servicoPorId } = catalogo;
+  // Reserva de demonstração cujo serviço foi apagado no painel não ganha o nome de outro
+  const nomeDoServico = (id: string) => catalogo.servicos.find((s) => s.id === id)?.nome ?? 'serviço removido';
   const codigo = useRef<HTMLElement>(null);
 
   // O botão "Marcar" some ao confirmar; o foco vai para o código, que é o que importa agora.
@@ -38,7 +42,7 @@ export function Comanda() {
         </div>
         {confirmada ? (
           <div className="parte canhoto" key="confirmada">
-            <p><strong ref={codigo} tabIndex={-1}>{confirmada.codigo}</strong>Guarde este código</p>
+            <p><strong ref={codigo} tabIndex={-1}>{confirmada.codigo}</strong>{ehProprio(confirmada.servico) || ehProprio(confirmada.barbeiro) ? 'Reserva de demonstração, guardada só neste navegador' : 'Guarde este código'}</p>
             <button type="button" className="botao" disabled={enviando} onClick={() => void desmarcar(confirmada.codigo)}>Desmarcar</button>
           </div>
         ) : (
@@ -53,7 +57,7 @@ export function Comanda() {
         <ul className="marcados num" aria-label="Já marcados">
           {outras.map((r) => (
             <li key={r.codigo}>
-              <span>{`${r.codigo}, ${servicoPorId(r.servico).nome.toLowerCase()}, ${diaCurto(r.dia)} ${numeroDoDia(r.dia)} às ${formatarHora(r.inicio)}`}</span>
+              <span>{`${r.codigo}, ${nomeDoServico(r.servico).toLowerCase()}, ${diaCurto(r.dia)} ${numeroDoDia(r.dia)} às ${formatarHora(r.inicio)}`}</span>
               <button type="button" className="link" disabled={enviando} aria-label={`Desmarcar ${r.codigo}`} onClick={() => void desmarcar(r.codigo)}>Desmarcar</button>
             </li>
           ))}

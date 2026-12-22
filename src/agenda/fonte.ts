@@ -35,13 +35,13 @@ const DURACOES = [1, 2, 2, 3];
 
 const esperar = (ms: number) => new Promise<void>((pronto) => setTimeout(pronto, ms));
 
-function gerarCodigo(): string {
+export function gerarCodigo(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(6));
   return `TES-${Array.from(bytes, (b) => LETRAS[b % LETRAS.length]).join('')}`;
 }
 
 /** Atendimentos fictícios, sempre iguais para o mesmo dia e barbeiro. */
-function inventarDia(dia: Dia, posicao: number): Faixa[] {
+export function inventarDia(dia: Dia, posicao: number): Faixa[] {
   let semente = Number(dia.slice(8)) * 97 + Number(dia.slice(5, 7)) * 31 + posicao * 1009;
   const sortear = () => (semente = (semente * 16807 + 11) % 2147483647) / 2147483647;
   sortear();

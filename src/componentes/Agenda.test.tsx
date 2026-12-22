@@ -5,6 +5,9 @@ import { AgendaProvider } from '../agenda/AgendaProvider';
 import { CodigoDesconhecido, criarFonteSimulada, HorarioOcupado, RecusaDaAgenda, type FonteAgenda } from '../agenda/fonte';
 import { BLOCOS_DO_DIA } from '../agenda/horarios';
 import type { Ocupacao, Reserva } from '../agenda/tipos';
+import { salvarServico, VAZIO } from '../catalogo/catalogo';
+import { CatalogoProvider } from '../catalogo/CatalogoProvider';
+import { CHAVE_DO_CATALOGO } from '../catalogo/contexto';
 import { Agenda } from './Agenda';
 
 const TERCA = '2026-12-22';
@@ -31,6 +34,20 @@ const hora = (texto: string) => screen.findByRole('button', { name: texto });
 
 describe('Agenda', () => {
   beforeEach(() => localStorage.clear());
+
+  it('com serviço cadastrado no painel, só oferece quem faz e volta a "qualquer um" ao trocar', async () => {
+    const u = userEvent.setup();
+    const m = salvarServico(VAZIO, { nome: 'Platinado', texto: '', minutos: 120, preco: 180, barbeiros: ['nando'] });
+    localStorage.setItem(CHAVE_DO_CATALOGO, JSON.stringify(m));
+    render(<CatalogoProvider><AgendaProvider fonte={fonteFalsa()} hoje="2026-12-21"><Agenda /></AgendaProvider></CatalogoProvider>);
+    await hora('9h');
+    await u.click(screen.getByRole('button', { name: 'Davi' }));
+    await u.click(screen.getByRole('button', { name: 'Platinado' }));
+    const barbeiros = within(screen.getByRole('group', { name: 'Barbeiro' }));
+    expect(barbeiros.queryByRole('button', { name: 'Davi' })).not.toBeInTheDocument();
+    expect(barbeiros.getByRole('button', { name: 'Nando' })).toBeInTheDocument();
+    expect(barbeiros.getByRole('button', { name: 'Qualquer um' })).toHaveAttribute('aria-pressed', 'true');
+  });
 
   it('avisa que está carregando e depois mostra os horários', async () => {
     montar(fonteFalsa());

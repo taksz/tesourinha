@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { Servico } from '../dados/servicos';
+import type { BarbeiroVisto, ServicoVisto } from '../catalogo/catalogo';
 import type { Dia, IdBarbeiro, Ocupacao, Reserva, Vaga } from './tipos';
 
 export interface Escolha {
@@ -16,7 +16,9 @@ export interface EstadoDaAgenda {
   dias: readonly Dia[];
   carga: Carga;
   escolha: Escolha;
-  servico: Servico;
+  servico: ServicoVisto;
+  /** Barbeiros ativos que fazem o serviço escolhido. */
+  quemFaz: readonly BarbeiroVisto[];
   /** Horários livres para a escolha atual. */
   vagas: readonly Vaga[];
   /** Horário escolhido, se ainda estiver livre. */

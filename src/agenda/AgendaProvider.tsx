@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { SERVICOS, servicoPorId } from '../dados/servicos';
+import { useCatalogo } from '../catalogo/contexto';
+import { ehProprio } from '../catalogo/proprio';
 import { proximosDias } from './calendario';
 import { ContextoDaAgenda, type Carga, type Escolha } from './contexto';
 import { CodigoDesconhecido, HorarioOcupado, RecusaDaAgenda, type FonteAgenda } from './fonte';
@@ -19,12 +20,15 @@ export function AgendaProvider({ fonte, hoje, children }: Props) {
   const dias = useMemo(() => proximosDias(hoje, DIAS_A_MOSTRAR), [hoje]);
   const [carga, setCarga] = useState<Carga>({ estado: 'carregando' });
   const [tentativa, setTentativa] = useState(0);
-  const [escolha, setEscolha] = useState<Escolha>({ servico: SERVICOS[0].id, barbeiro: null, dia: dias[0], inicio: null });
+  const { catalogo } = useCatalogo();
+  const [escolha, setEscolha] = useState<Escolha>({ servico: catalogo.ativos.servicos[0].id, barbeiro: null, dia: dias[0], inicio: null });
   const [confirmada, setConfirmada] = useState<Reserva | null>(null);
   const [reservas, setReservas] = useState<Reserva[]>(() => (fonte.duravel ? lerReservas(hoje) : []));
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
 
+  // Barbeiro próprio novo ou apagado muda quem aparece na agenda: carrega de novo
+  const proprios = catalogo.ativos.barbeiros.filter((b) => ehProprio(b.id)).map((b) => b.id).join();
   useEffect(() => {
     let atual = true;
     fonte.carregar(dias).then(
@@ -32,15 +36,18 @@ export function AgendaProvider({ fonte, hoje, children }: Props) {
       () => { if (atual) setCarga({ estado: 'erro' }); },
     );
     return () => { atual = false; };
-  }, [fonte, dias, tentativa]);
+  }, [fonte, dias, tentativa, proprios]);
 
   useEffect(() => {
     if (fonte.duravel) guardarReservas(reservas);
   }, [fonte, reservas]);
 
-  const servico = servicoPorId(escolha.servico);
+  const servico = catalogo.ativos.servicos.find((s) => s.id === escolha.servico) ?? catalogo.ativos.servicos[0];
+  const permitidos = catalogo.quemFaz(servico.id);
+  const quemFaz = catalogo.ativos.barbeiros.filter((b) => permitidos.includes(b.id));
+  const barbeiro = escolha.barbeiro !== null && permitidos.includes(escolha.barbeiro) ? escolha.barbeiro : null;
   const tamanho = blocos(servico.minutos);
-  const vagas = carga.estado === 'pronta' ? vagasDoDia(carga.ocupacao[escolha.dia], escolha.barbeiro, tamanho) : [];
+  const vagas = carga.estado === 'pronta' ? vagasDoDia(carga.ocupacao[escolha.dia], barbeiro, tamanho, permitidos) : [];
   const vaga = escolha.inicio === null ? undefined : vagas.find((v) => v.inicio === escolha.inicio);
 
   /** Busca a agenda sem tirar da tela a que já está lá. */
@@ -55,7 +62,12 @@ export function AgendaProvider({ fonte, hoje, children }: Props) {
   function escolher(mudanca: Partial<Escolha>) {
     setConfirmada(null);
     setAviso(null);
-    setEscolha((antes) => ({ ...antes, ...('dia' in mudanca ? { inicio: null } : {}), ...mudanca }));
+    setEscolha((antes) => {
+      const nova = { ...antes, ...('dia' in mudanca ? { inicio: null } : {}), ...mudanca };
+      // Trocar para um serviço que o barbeiro escolhido não faz volta para "qualquer um"
+      if ('servico' in mudanca && !('barbeiro' in mudanca) && nova.barbeiro !== null && !catalogo.quemFaz(nova.servico).includes(nova.barbeiro)) nova.barbeiro = null;
+      return nova;
+    });
   }
 
   function tentarDeNovo() {
@@ -106,7 +118,7 @@ export function AgendaProvider({ fonte, hoje, children }: Props) {
   }
 
   return (
-    <ContextoDaAgenda value={{ dias, carga, escolha, servico, vagas, vaga, confirmada, reservas, enviando, aviso, escolher, tentarDeNovo, marcar, desmarcar }}>
+    <ContextoDaAgenda value={{ dias, carga, escolha: { ...escolha, barbeiro }, servico, quemFaz, vagas, vaga, confirmada, reservas, enviando, aviso, escolher, tentarDeNovo, marcar, desmarcar }}>
       {children}
     </ContextoDaAgenda>
   );

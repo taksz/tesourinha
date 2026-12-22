@@ -2,8 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { diaCurto } from '../agenda/calendario';
 import { useAgenda } from '../agenda/contexto';
 import { blocos, formatarHora, primeiraVaga } from '../agenda/horarios';
-import { nomeDoBarbeiro } from '../dados/barbeiros';
-import { SERVICOS } from '../dados/servicos';
+import { useCatalogo } from '../catalogo/contexto';
 import { criarCabelo, type Cabelo } from '../efeitos/cabelo';
 import { useMovimento } from '../ganchos/movimento';
 import { useRolagem } from '../ganchos/useRolagem';
@@ -71,6 +70,8 @@ export function Abertura() {
 
 function ProximoLivre() {
   const { carga, dias } = useAgenda();
-  const vaga = carga.estado === 'pronta' ? primeiraVaga(carga.ocupacao, dias, null, blocos(SERVICOS[0].minutos)) : null;
-  return <span className="num">{vaga ? `Próximo livre: ${diaCurto(vaga.dia)}, ${formatarHora(vaga.inicio)}, com ${nomeDoBarbeiro(vaga.barbeiro)}` : '\u00a0'}</span>;
+  const { catalogo } = useCatalogo();
+  const primeiro = catalogo.ativos.servicos[0];
+  const vaga = carga.estado === 'pronta' ? primeiraVaga(carga.ocupacao, dias, null, blocos(primeiro.minutos), catalogo.quemFaz(primeiro.id)) : null;
+  return <span className="num">{vaga ? `Próximo livre: ${diaCurto(vaga.dia)}, ${formatarHora(vaga.inicio)}, com ${catalogo.nomeDoBarbeiro(vaga.barbeiro)}` : '\u00a0'}</span>;
 }

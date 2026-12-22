@@ -10,9 +10,10 @@
 .painel {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* Uma coluna por barbeiro, até quatro por linha; a equipe muda pelo painel */
+  grid-template-columns: repeat(var(--colunas, 3), 1fr);
+  grid-auto-rows: clamp(560px, 88svh, 860px);
   gap: 2px;
-  height: clamp(560px, 88svh, 860px);
 }
 
 .painel article {
@@ -72,7 +73,7 @@
 @media (max-width:760px) {
   .painel {
     grid-template-columns: 1fr;
-    height: auto;
+    grid-auto-rows: auto;
   }
   .painel article,
   .painel article:first-of-type {
