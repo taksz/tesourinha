@@ -33,7 +33,7 @@ export function ComoChegar() {
           <div><dt>Segunda a sábado</dt><dd>9h às 19h</dd></div>
           <div><dt>Domingo</dt><dd>Fechado</dd></div>
         </dl>
-        {ligado && <button type="button" className="link" onClick={() => mapa.current?.repetir()}>Ver o caminho de novo</button>}
+        <button type="button" className="link" onClick={() => mapa.current?.repetir()}>{ligado ? 'Ver o caminho de novo' : 'Ver o caminho'}</button>
       </div>
     </section>
   );

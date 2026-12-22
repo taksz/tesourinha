@@ -10,6 +10,7 @@ import { ALCA, andamento, FIM_DA_ALCA, pontoDoTrajeto, type Ponto } from './mapa
  */
 
 export interface Mapa {
+  /** Faz a viagem do carro, mesmo quando o sistema pede menos animação: aí ela só roda a pedido. */
   repetir: () => void;
   /** Move a câmera de leve: x e y vão de -0,5 a 0,5. */
   olhar: (x: number, y: number) => void;
@@ -67,6 +68,8 @@ export function criarMapa(tela: HTMLCanvasElement, { animar }: { animar: boolean
   const seguindo = { ...PARTIDA }, olhar = { x: 0, y: 0, alvoX: 0, alvoY: 0 };
   let W = 0, H = 0, dpr = 1, larga = false;
   let quadro = 0, visivel = false, partida = 0, antes = 0, espera = 0;
+  // Com menos animação, a viagem roda uma vez quando a pessoa pede, e o resto continua parado
+  let pedida = false;
 
   function medir() {
     dpr = densidade();
@@ -323,7 +326,7 @@ export function criarMapa(tela: HTMLCanvasElement, { animar }: { animar: boolean
 
   /** Perto do carro no caminho, aberta na chegada. */
   function moverCamera([carroX, carroY, direcao]: Ponto, tempo: number, segundos: number, abertura: number): Camera {
-    const passo = animar && tempo ? aproximar(segundos, 5) : 1, passoDoOlhar = aproximar(segundos, 8);
+    const passo = (animar || pedida) && tempo ? aproximar(segundos, 5) : 1, passoDoOlhar = aproximar(segundos, 8);
     seguindo.x += (carroX + Math.cos(direcao) * 16 - seguindo.x) * passo;
     seguindo.y += (carroY + Math.sin(direcao) * 16 - seguindo.y) * passo;
     olhar.x += (olhar.alvoX - olhar.x) * passoDoOlhar;
@@ -345,9 +348,11 @@ export function criarMapa(tela: HTMLCanvasElement, { animar }: { animar: boolean
 
   function desenhar(agora: number) {
     quadro = 0;
-    const segundos = animar ? Math.min(0.05, (agora - antes) / 1000) : 0;
+    const anima = animar || pedida;
+    const segundos = anima ? Math.min(0.05, (agora - antes) / 1000) : 0;
     antes = agora;
-    const tempo = !animar ? Infinity : partida ? agora - partida : 0;
+    const tempo = !anima ? Infinity : partida ? agora - partida : 0;
+    if (pedida && tempo > VIAGEM + 3000) pedida = false;
     const metros = andamento(tempo / VIAGEM), ponto = pontoDoTrajeto(metros), naRua = metros > FIM_DA_ALCA;
     const abertura = suavizar((tempo - 6700) / 2600), chegada = suavizar((tempo - 7300) / 900);
     const camera = moverCamera(ponto, tempo, segundos, abertura), { cx, cy, escala, centroX, centroY } = camera;
@@ -360,7 +365,7 @@ export function criarMapa(tela: HTMLCanvasElement, { animar }: { animar: boolean
     desenharRuasDeBaixo();
     desenharRastro(FIM_DA_ALCA, metros);
     if (naRua) desenharCarro(...ponto, true);
-    desenharEixos(segundos, camera.noQuadro);
+    desenharEixos(animar ? segundos : 0, camera.noQuadro);
     desenharRastro(0, Math.min(metros, FIM_DA_ALCA));
     if (!naRua) desenharCarro(...ponto, true);
     desenharLuzes(camera, chegada);
@@ -368,7 +373,7 @@ export function criarMapa(tela: HTMLCanvasElement, { animar }: { animar: boolean
     desenharPredios(camera, chegada);
     if (abertura > 0.6) escreverNomes((x, y) => [centroX + (x - cx) * escala, centroY + (y - cy) * escala], escala, (abertura - 0.6) / 0.4);
 
-    if (visivel && animar) quadro = requestAnimationFrame(desenhar);
+    if (visivel && (animar || pedida)) quadro = requestAnimationFrame(desenhar);
   }
 
   function acordar() {
@@ -399,6 +404,7 @@ export function criarMapa(tela: HTMLCanvasElement, { animar }: { animar: boolean
   return {
     repetir() {
       Object.assign(seguindo, PARTIDA);
+      pedida = !animar;
       partida = performance.now();
       acordar();
     },
